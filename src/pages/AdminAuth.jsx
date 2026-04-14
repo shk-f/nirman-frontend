@@ -65,19 +65,19 @@ export default function AdminAuth() {
   }
 
   const containerVariants = {
-    hidden: { opacity: 0, y: 20 },
+    hidden: { opacity: 0, y: 24 },
     visible: {
       opacity: 1,
-      transition: { staggerChildren: 0.1, delayChildren: 0.2 },
+      transition: { staggerChildren: 0.12, delayChildren: 0.2 },
     },
   }
 
   const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
+    hidden: { opacity: 0, y: 24 },
     visible: {
       opacity: 1,
       y: 0,
-      transition: { duration: 0.5 },
+      transition: { duration: 0.6 },
     },
   }
 
@@ -85,50 +85,53 @@ export default function AdminAuth() {
     <PageLayout>
       <div className="min-h-[calc(100vh-80px)] flex items-center justify-center px-4 py-12">
         <motion.div
-          className="w-full max-w-md"
+          className="w-full max-w-lg"
           variants={containerVariants}
           initial="hidden"
           animate="visible"
         >
-          <Card className="p-8 md:p-10 relative overflow-hidden">
+          <Card className="overflow-hidden p-10">
             <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
+              initial={{ opacity: 0, scale: 0.97 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.2 }}
-              className="absolute top-4 right-4 flex items-center gap-2 px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-semibold"
+              transition={{ duration: 0.45 }}
+              className="absolute top-4 right-4 inline-flex items-center gap-2 rounded-full bg-slate-900 px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-slate-950/30"
             >
               <Shield className="h-4 w-4" />
               Admin Portal
             </motion.div>
 
+            <motion.div variants={itemVariants} className="mb-8">
+              <div className="text-sm uppercase tracking-[0.28em] text-sky-500 dark:text-sky-300 mb-3">
+                Secure access
+              </div>
+              <h2 className="text-4xl font-semibold text-slate-950 dark:text-slate-100 mb-3">
+                Administrative Sign In
+              </h2>
+              <p className="text-sm text-slate-600 dark:text-slate-400 max-w-xl">
+                Access the management dashboard with your official credentials.
+              </p>
+            </motion.div>
+
             {successMessage && (
               <motion.div
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="mb-6 p-4 rounded-lg bg-green-100 dark:bg-green-900/30 border border-green-300 dark:border-green-700 flex items-center gap-3"
+                variants={itemVariants}
+                className="mb-6 rounded-3xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200"
               >
-                <CheckCircle className="h-5 w-5 text-green-600 dark:text-green-400" />
-                <span className="text-sm font-semibold text-green-700 dark:text-green-300">{successMessage}</span>
+                {successMessage}
               </motion.div>
             )}
 
             {(errors.form || error) && (
               <motion.div
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="mb-6 p-4 rounded-lg bg-red-100 dark:bg-red-900/30 border border-red-300 dark:border-red-700 flex items-center gap-3"
+                variants={itemVariants}
+                className="mb-6 rounded-3xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200"
               >
-                <AlertCircle className="h-5 w-5 text-red-600 dark:text-red-400" />
-                <span className="text-sm font-semibold text-red-700 dark:text-red-300">{errors.form || error}</span>
+                {errors.form || error}
               </motion.div>
             )}
 
-            <motion.div variants={itemVariants} className="mb-8">
-              <h2 className="text-3xl font-bold text-center mb-2">Admin Login</h2>
-              <p className="text-center text-slate-600 dark:text-slate-400">Secure sign in for government grievance administrators.</p>
-            </motion.div>
-
-            <motion.form variants={itemVariants} onSubmit={handleSubmit} className="space-y-4">
+            <motion.form variants={itemVariants} onSubmit={handleSubmit} className="space-y-5">
               <Input
                 label="Official Email or Employee ID"
                 name="emailOrId"
@@ -148,14 +151,14 @@ export default function AdminAuth() {
                 icon={Lock}
                 error={errors.password}
               />
-              <Button type="submit" className="w-full" loading={isLoading}>
+              <Button type="submit" className="w-full" loading={isLoading} variant="admin">
                 Sign In
               </Button>
             </motion.form>
 
-            <motion.p variants={itemVariants} className="text-center text-xs text-slate-500 dark:text-slate-400 mt-6">
-              Only verified administrative accounts may access this dashboard.
-            </motion.p>
+            <motion.div variants={itemVariants} className="mt-8 rounded-3xl border border-slate-200/70 bg-slate-50/90 p-4 text-sm text-slate-600 dark:border-slate-700/70 dark:bg-slate-900/80 dark:text-slate-400">
+              Use your official employee ID and password for secure dashboard access.
+            </motion.div>
           </Card>
         </motion.div>
       </div>

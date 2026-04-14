@@ -17,9 +17,7 @@ export default function Card({
 
   return (
     <motion.div
-      className={`relative rounded-2xl backdrop-blur-xl ${
-        interactive ? 'cursor-pointer' : ''
-      } bg-white/80 dark:bg-slate-900/50 border border-slate-200/50 dark:border-slate-700/50 shadow-xl dark:shadow-2xl ${className}`}
+      className={`relative rounded-[28px] backdrop-blur-2xl ${interactive ? 'cursor-pointer' : ''} bg-white/85 dark:bg-slate-950/75 border border-slate-200/70 dark:border-slate-700/70 shadow-[0_30px_80px_-35px_rgba(15,23,42,0.25)] dark:shadow-[0_30px_80px_-35px_rgba(0,0,0,0.55)] ${className}`}
       {...motionProps}
       {...props}
     >

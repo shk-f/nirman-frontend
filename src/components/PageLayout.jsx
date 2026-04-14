@@ -19,38 +19,49 @@ export default function PageLayout({
     navigate('/')
   }
   return (
-    <div className="relative min-h-screen w-full bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 overflow-hidden">
+    <div className="relative min-h-screen w-full bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 overflow-hidden">
       <AnimatedBackground />
 
-      {showNav && (
-        <nav className="relative z-50 flex justify-between items-center px-6 py-4 backdrop-blur-sm bg-white/10 dark:bg-slate-900/10 border-b border-slate-200/20 dark:border-slate-700/20">
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            className="text-2xl font-bold bg-gradient-to-r from-blue-500 to-cyan-500 bg-clip-text text-transparent"
+      <div className="relative z-50 mx-auto w-full max-w-7xl px-4">
+        {showNav && (
+          <motion.nav
+            initial={{ opacity: 0, y: -18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: 'easeOut' }}
+            className="relative flex flex-wrap items-center justify-between gap-4 border-b border-slate-200/60 dark:border-slate-700/60 py-5"
           >
-            GrievanceFlow
-          </motion.div>
-          <div className="flex items-center gap-4">
-            <Notifications />
-            <ThemeToggle />
-            {isAuthenticated && (
-              <Button type="button" size="sm" variant="secondary" onClick={handleLogout}>
-                Logout
-              </Button>
-            )}
-          </div>
-        </nav>
-      )}
+            <div className="space-y-1">
+              <div className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">
+                GrievanceFlow
+              </div>
+              <p className="text-sm text-slate-500 dark:text-slate-400">
+                Formal grievance management for trusted institutions.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <Notifications />
+              <ThemeToggle />
+              {isAuthenticated && (
+                <Button type="button" size="sm" variant="secondary" onClick={handleLogout}>
+                  Logout
+                </Button>
+              )}
+            </div>
+          </motion.nav>
+        )}
+      </div>
 
       <motion.main
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        transition={{ duration: 0.5 }}
+        transition={{ duration: 0.6, ease: 'easeOut' }}
         className="relative z-10 flex-1"
       >
-        {children}
+        <div className="mx-auto w-full max-w-7xl px-4 py-10 md:py-14">
+          {children}
+        </div>
       </motion.main>
     </div>
   )

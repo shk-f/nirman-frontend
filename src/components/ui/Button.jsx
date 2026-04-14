@@ -9,13 +9,13 @@ export default function Button({
   isLoading = false,
   ...props
 }) {
-  const baseClasses = 'font-semibold rounded-xl transition-all duration-300 flex items-center justify-center gap-2 outline-none'
+  const baseClasses = 'font-semibold rounded-2xl transition-all duration-300 flex items-center justify-center gap-2 outline-none focus-visible:ring-2 focus-visible:ring-slate-400/40'
 
   const variants = {
-    primary: 'bg-gradient-to-r from-blue-500 to-cyan-500 text-white hover:shadow-lg hover:shadow-blue-500/50 hover:scale-105',
-    secondary: 'bg-slate-200 dark:bg-slate-800 text-slate-900 dark:text-slate-100 hover:bg-slate-300 dark:hover:bg-slate-700',
+    primary: 'bg-gradient-to-r from-slate-900 via-slate-800 to-slate-700 text-white shadow-[0_18px_45px_-20px_rgba(15,23,42,0.45)] hover:shadow-[0_22px_55px_-30px_rgba(15,23,42,0.5)]',
+    secondary: 'bg-slate-100 dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-800',
     ghost: 'text-slate-900 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800',
-    admin: 'bg-gradient-to-r from-purple-500 to-pink-500 text-white hover:shadow-lg hover:shadow-purple-500/50 hover:scale-105',
+    admin: 'bg-gradient-to-r from-indigo-700 to-sky-600 text-white shadow-[0_18px_45px_-20px_rgba(59,130,246,0.45)] hover:shadow-[0_22px_55px_-30px_rgba(59,130,246,0.5)]',
   }
 
   const sizes = {
@@ -28,8 +28,8 @@ export default function Button({
   return (
     <motion.button
       className={`${baseClasses} ${variants[variant]} ${sizes[size]} ${className}`}
-      whileHover={!isLoading ? { scale: 1.02 } : {}}
-      whileTap={!isLoading ? { scale: 0.98 } : {}}
+      whileHover={!isLoading ? { scale: 1.03 } : {}}
+      whileTap={!isLoading ? { scale: 0.97 } : {}}
       disabled={isLoading}
       {...props}
     >

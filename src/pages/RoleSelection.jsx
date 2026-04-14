@@ -20,11 +20,11 @@ export default function RoleSelection() {
   }
 
   const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
+    hidden: { opacity: 0, y: 24 },
     visible: {
       opacity: 1,
       y: 0,
-      transition: { duration: 0.6, ease: 'easeOut' },
+      transition: { duration: 0.7, ease: 'easeOut' },
     },
   }
 
@@ -32,17 +32,17 @@ export default function RoleSelection() {
     {
       id: 'user',
       title: 'Citizen',
-      description: 'File complaints, track status, and stay informed about resolutions',
+      description: 'File complaints, track progress, and receive official updates.',
       icon: Users,
-      color: 'from-blue-500 to-cyan-500',
+      accent: 'from-slate-900 to-slate-700',
       path: '/user-auth',
     },
     {
       id: 'admin',
       title: 'Administrator',
-      description: 'Manage complaints, assign priorities, and ensure timely resolutions',
+      description: 'Manage complaints, assign priorities, and oversee resolution teams.',
       icon: Shield,
-      color: 'from-purple-500 to-pink-500',
+      accent: 'from-indigo-700 to-sky-600',
       path: '/admin-auth',
     },
   ]
@@ -51,61 +51,61 @@ export default function RoleSelection() {
     <PageLayout>
       <div className="min-h-[calc(100vh-80px)] flex items-center justify-center px-4 py-12">
         <motion.div
-          className="max-w-4xl w-full"
+          className="max-w-6xl w-full"
           variants={containerVariants}
           initial="hidden"
           animate="visible"
         >
-          {/* Heading */}
-          <motion.div variants={itemVariants} className="text-center mb-16">
-            <h2 className="text-4xl md:text-5xl font-bold mb-4">Who are you?</h2>
-            <p className="text-lg text-slate-600 dark:text-slate-400">
-              Choose your role to proceed
+          <motion.div variants={itemVariants} className="text-center mb-14">
+            <div className="inline-flex items-center rounded-full border border-slate-200 dark:border-slate-700 px-4 py-2 text-sm text-slate-600 dark:text-slate-300 bg-white/80 dark:bg-slate-950/80 shadow-sm">
+              Select the workflow that matches your role
+            </div>
+            <h2 className="mt-6 text-4xl md:text-5xl font-semibold tracking-tight text-slate-950 dark:text-slate-100">
+              Choose your access path
+            </h2>
+            <p className="mt-4 text-base text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
+              The secure portal is tailored to citizens and administrators with distinct guardrails and clear task flows.
             </p>
           </motion.div>
 
-          {/* Role Cards */}
-          <div className="grid md:grid-cols-2 gap-8">
+          <div className="grid gap-8 lg:grid-cols-2">
             {roles.map((role) => {
               const Icon = role.icon
               return (
                 <motion.div
                   key={role.id}
                   variants={itemVariants}
-                  onClick={() => navigate(role.path)}
-                  className="group cursor-pointer"
+                  className="group"
                 >
                   <Card
                     interactive
-                    className="h-full p-8 md:p-10 flex flex-col items-center text-center"
+                    className="h-full p-8 md:p-10 flex flex-col justify-between"
+                    onClick={() => navigate(role.path)}
                   >
-                    {/* Icon Background */}
+                    <div>
+                      <motion.div
+                        className={`inline-flex items-center justify-center rounded-3xl px-4 py-3 mb-6 bg-gradient-to-r ${role.accent} text-white shadow-lg shadow-slate-900/10`}
+                        whileHover={{ scale: 1.02, rotate: 2 }}
+                        transition={{ duration: 0.3 }}
+                      >
+                        <Icon className="h-6 w-6" />
+                      </motion.div>
+
+                      <h3 className="text-3xl font-semibold text-slate-950 dark:text-slate-100 mb-3">
+                        {role.title}
+                      </h3>
+                      <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
+                        {role.description}
+                      </p>
+                    </div>
+
                     <motion.div
-                      className={`mb-6 p-6 rounded-2xl bg-gradient-to-r ${role.color} shadow-lg`}
-                      whileHover={{ scale: 1.1, rotate: 5 }}
-                      transition={{ duration: 0.3 }}
-                    >
-                      <Icon className="h-12 w-12 text-white" />
-                    </motion.div>
-
-                    {/* Title */}
-                    <h3 className="text-2xl md:text-3xl font-bold mb-3 text-slate-900 dark:text-slate-100">
-                      {role.title}
-                    </h3>
-
-                    {/* Description */}
-                    <p className="text-slate-600 dark:text-slate-400 mb-6 leading-relaxed flex-grow">
-                      {role.description}
-                    </p>
-
-                    {/* Arrow */}
-                    <motion.div
-                      className="text-blue-500 dark:text-blue-400 font-semibold flex items-center gap-2"
-                      animate={{ x: [0, 4, 0] }}
-                      transition={{ duration: 2, repeat: Infinity }}
+                      className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100"
+                      animate={{ x: [0, 5, 0] }}
+                      transition={{ duration: 2.2, repeat: Infinity }}
                     >
                       Continue
-                      <motion.span animate={{ x: [0, 4, 0] }}>→</motion.span>
+                      <span>→</span>
                     </motion.div>
                   </Card>
                 </motion.div>
