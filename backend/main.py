@@ -72,13 +72,13 @@ class LoginPayload(BaseModel):
 class ComplaintPayload(BaseModel):
     title: str = Field(..., min_length=10)
     description: str = Field(..., min_length=20)
-    category: str
-    pinCode: Optional[str]
-    location: Optional[str]
+    category: str = 'other'
+    pinCode: Optional[str] = None
+    location: Optional[str] = None
     locationType: Literal['manual', 'pin'] = 'manual'
-    citizenName: str
-    citizenEmail: EmailStr
-    citizenPhone: str
+    citizenName: str = 'Anonymous'
+    citizenEmail: EmailStr = 'anonymous@example.com'
+    citizenPhone: Optional[str] = None
     source: Optional[str] = 'web'
     attachments: Optional[List[str]] = []
 

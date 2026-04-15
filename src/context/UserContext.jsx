@@ -9,22 +9,6 @@ export const UserProvider = ({ children }) => {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
 
-  // Check if user is already logged in (from localStorage)
-  useEffect(() => {
-    const storedUser = localStorage.getItem('grievanceflow_user')
-    const storedToken = localStorage.getItem('grievanceflow_token')
-    if (storedUser && storedToken) {
-      try {
-        setUser(JSON.parse(storedUser))
-        setIsAuthenticated(true)
-      } catch (e) {
-        console.error('Failed to parse stored user:', e)
-        localStorage.removeItem('grievanceflow_user')
-        localStorage.removeItem('grievanceflow_token')
-      }
-    }
-  }, [])
-
   // Login function
   const login = useCallback(async (email, password) => {
     setLoading(true)
@@ -34,8 +18,6 @@ export const UserProvider = ({ children }) => {
       if (response.success) {
         setUser(response.data)
         setIsAuthenticated(true)
-        localStorage.setItem('grievanceflow_user', JSON.stringify(response.data))
-        localStorage.setItem('grievanceflow_token', response.token)
         return { success: true, user: response.data }
       } else {
         setError(response.error || 'Login failed')
@@ -89,7 +71,6 @@ export const UserProvider = ({ children }) => {
   const updateUser = useCallback((updatedData) => {
     const newUser = { ...user, ...updatedData }
     setUser(newUser)
-    localStorage.setItem('grievanceflow_user', JSON.stringify(newUser))
   }, [user])
 
   const value = {

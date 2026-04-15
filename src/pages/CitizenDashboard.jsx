@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Plus, FileText, Calendar, MapPin, User, Phone, Mail } from 'lucide-react'
+import { Plus, FileText, Calendar, MapPin, User, Phone, Mail, BarChart3, PieChart } from 'lucide-react'
 import PageLayout from '../components/PageLayout'
 import Card from '../components/ui/Card'
 import Button from '../components/ui/Button'
 import { useComplaints } from '../hooks/useComplaints'
 import { useUser } from '../context/UserContext'
 import { getPriorityColor, getPriorityBadge } from '../utils/priorityCalculation'
+import { BarChart, PieChart as PieChartComponent } from '../components/Charts/Charts'
 
 export default function CitizenDashboard() {
   const navigate = useNavigate()
@@ -20,7 +21,13 @@ export default function CitizenDashboard() {
     fetchComplaints()
   }, [fetchComplaints])
 
-  const myComplaints = complaints.filter(c => c.citizenEmail === citizenEmail)
+  // Match citizen email case-insensitively to ensure complaints filed with
+  // different casing still show up in the user's view.
+  const myComplaints = complaints.filter(c => {
+    const complaintEmail = c?.citizenEmail || ''
+    const userEmail = citizenEmail || ''
+    return complaintEmail.toLowerCase() === userEmail.toLowerCase()
+  })
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -119,6 +126,80 @@ export default function CitizenDashboard() {
               <p className="text-sm text-slate-600 dark:text-slate-400">Pending</p>
             </Card>
           </motion.div>
+
+          {/* Charts Section */}
+          {myComplaints.length > 0 && (
+            <motion.div variants={itemVariants} className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+              {/* Status Distribution - Bar Chart */}
+              <Card className="p-6">
+                <div className="flex items-center gap-2 mb-4">
+                  <BarChart3 className="h-5 w-5 text-blue-500" />
+                  <h3 className="text-lg font-bold">Status Distribution</h3>
+                </div>
+                <div className="flex justify-center">
+                  <BarChart
+                    data={['resolved', 'in_progress', 'pending'].map(status => ({
+                      label: status.replace('_', ' ').substring(0, 3).toUpperCase(),
+                      value: myComplaints.filter(c => c.status === status).length,
+                      color: status === 'resolved' ? '#10b981' : status === 'in_progress' ? '#3b82f6' : '#f59e0b',
+                    }))}
+                    width={280}
+                    height={160}
+                  />
+                </div>
+              </Card>
+
+              {/* Priority Distribution - Pie Chart */}
+              <Card className="p-6">
+                <div className="flex items-center gap-2 mb-4">
+                  <PieChart className="h-5 w-5 text-purple-500" />
+                  <h3 className="text-lg font-bold">Priority Breakdown</h3>
+                </div>
+                <div className="flex justify-center mb-4">
+                  <PieChartComponent
+                    data={['critical', 'high', 'medium', 'low'].map(priority => ({
+                      label: priority,
+                      value: myComplaints.filter(c => c.priority === priority).length,
+                      color: getPriorityColor(priority),
+                    }))}
+                    size={120}
+                  />
+                </div>
+                <div className="text-xs space-y-1">
+                  {['critical', 'high', 'medium', 'low'].map(p => (
+                    <div key={p} className="flex justify-between">
+                      <span className="capitalize">{p}</span>
+                      <span className="font-bold">{myComplaints.filter(c => c.priority === p).length}</span>
+                    </div>
+                  ))}
+                </div>
+              </Card>
+
+              {/* Category Distribution - Bar Chart */}
+              <Card className="p-6">
+                <h3 className="text-lg font-bold mb-4">Top Categories</h3>
+                <div className="flex justify-center">
+                  <BarChart
+                    data={Object.entries(
+                      myComplaints.reduce((acc, c) => {
+                        acc[c.category] = (acc[c.category] || 0) + 1
+                        return acc
+                      }, {})
+                    )
+                      .sort(([, a], [, b]) => b - a)
+                      .slice(0, 5)
+                      .map(([category, count]) => ({
+                        label: category.substring(0, 3).toUpperCase(),
+                        value: count,
+                        color: '#8b5cf6',
+                      }))}
+                    width={280}
+                    height={160}
+                  />
+                </div>
+              </Card>
+            </motion.div>
+          )}
 
           {/* Complaints List */}
           {myComplaints.length > 0 ? (

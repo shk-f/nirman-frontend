@@ -3,6 +3,7 @@ import { motion } from 'framer-motion'
 import { TrendingUp, TrendingDown, MapPin, AlertCircle, Activity, BarChart3, PieChart, Calendar } from 'lucide-react'
 import PageLayout from '../components/PageLayout'
 import Card from '../components/ui/Card'
+import Map from '../components/Map'
 import { mockComplaints, mockDepartments } from '../data/mockData'
 import { getPriorityColor } from '../utils/priorityCalculation'
 
@@ -318,7 +319,8 @@ export default function AnalyticsHotspots() {
                 <MapPin className="h-5 w-5" />
                 Complaint Hotspots (Top 15 Locations)
               </h3>
-              <div className="space-y-3">
+              <Map hotspots={hotspots} />
+              <div className="space-y-3 mt-6">
                 {hotspots.map((hotspot, i) => {
                   const percentage = (hotspot.count / mockComplaints.length) * 100
                   return (

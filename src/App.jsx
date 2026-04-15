@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
 import { ThemeProvider } from './context/ThemeContext'
 import { NotificationsProvider } from './context/NotificationsContext'
 import { UserProvider } from './context/UserContext'
+import { NavigationProvider } from './context/NavigationContext'
 import Welcome from './pages/Welcome'
 import RoleSelection from './pages/RoleSelection'
 import UserAuth from './pages/UserAuth'
@@ -21,7 +22,8 @@ export default function App() {
       <UserProvider>
         <NotificationsProvider userId="demo_user">
           <Router>
-          <Routes>
+            <NavigationProvider>
+              <Routes>
             {/* Public Routes */}
             <Route path="/" element={<Welcome />} />
             <Route path="/role-selection" element={<RoleSelection />} />
@@ -42,7 +44,8 @@ export default function App() {
             {/* Analytics & Monitoring */}
             <Route path="/analytics" element={<AnalyticsHotspots />} />
             <Route path="/social-media" element={<SocialMediaMonitoring />} />
-          </Routes>
+              </Routes>
+            </NavigationProvider>
           </Router>
         </NotificationsProvider>
       </UserProvider>

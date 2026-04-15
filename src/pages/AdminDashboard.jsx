@@ -1,13 +1,15 @@
 import React, { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
-import { Search, TrendingUp, AlertTriangle, BarChart3, Clock, Users } from 'lucide-react'
+import { Search, TrendingUp, AlertTriangle, BarChart3, Clock, Users, PieChart } from 'lucide-react'
 import PageLayout from '../components/PageLayout'
 import Card from '../components/ui/Card'
 import Input from '../components/ui/Input'
 import Button from '../components/ui/Button'
+import AdminMumbaiMap from '../components/AdminMumbaiMap'
 import { useComplaints } from '../hooks/useComplaints'
 import { useDashboard } from '../hooks/useDashboard'
 import { getPriorityColor, getPriorityBadge } from '../utils/priorityCalculation'
+import { BarChart, PieChart as PieChartComponent, LineChart } from '../components/Charts/Charts'
 
 export default function AdminDashboard() {
   const { complaints, fetchComplaints, updateComplaint } = useComplaints()
@@ -127,6 +129,72 @@ export default function AdminDashboard() {
             </p>
           </motion.div>
 
+          {/* Mumbai Map */}
+          <motion.div variants={itemVariants} className="mb-8">
+            <AdminMumbaiMap />
+          </motion.div>
+
+          {/* Charts Section */}
+          <motion.div variants={itemVariants} className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+            {/* Status Distribution - Pie Chart */}
+            <Card className="p-6">
+              <h3 className="text-lg font-bold mb-4">Status Distribution</h3>
+              <div className="flex justify-center mb-4">
+                <PieChartComponent
+                  data={['resolved', 'in_progress', 'pending'].map(status => ({
+                    label: status.replace('_', ' '),
+                    value: stats?.byStatus?.[status] || 0,
+                    color: status === 'resolved' ? '#10b981' : status === 'in_progress' ? '#3b82f6' : '#f59e0b',
+                  }))}
+                  size={120}
+                />
+              </div>
+              <div className="text-xs space-y-1">
+                {['resolved', 'in_progress', 'pending'].map(status => (
+                  <div key={status} className="flex justify-between">
+                    <span className="capitalize">{status.replace('_', ' ')}</span>
+                    <span className="font-bold">{stats?.byStatus?.[status] || 0}</span>
+                  </div>
+                ))}
+              </div>
+            </Card>
+
+            {/* Priority Distribution - Bar Chart */}
+            <Card className="p-6">
+              <h3 className="text-lg font-bold mb-4">Priority Distribution</h3>
+              <div className="flex justify-center">
+                <BarChart
+                  data={['critical', 'high', 'medium', 'low'].map(priority => ({
+                    label: priority.substring(0, 3).toUpperCase(),
+                    value: stats?.byPriority?.[priority] || 0,
+                    color: getPriorityColor(priority),
+                  }))}
+                  width={280}
+                  height={160}
+                />
+              </div>
+            </Card>
+
+            {/* Category Distribution - Bar Chart */}
+            <Card className="p-6">
+              <h3 className="text-lg font-bold mb-4">Top Categories</h3>
+              <div className="flex justify-center">
+                <BarChart
+                  data={stats?.byCategory ? Object.entries(stats.byCategory)
+                    .sort(([, a], [, b]) => b - a)
+                    .slice(0, 5)
+                    .map(([category, count]) => ({
+                      label: category.substring(0, 3).toUpperCase(),
+                      value: count,
+                      color: '#8b5cf6',
+                    })) : []}
+                  width={280}
+                  height={160}
+                />
+              </div>
+            </Card>
+          </motion.div>
+
           {/* Stats Grid */}
           <motion.div variants={itemVariants} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             {statCards.map((stat, i) => {
@@ -156,77 +224,6 @@ export default function AdminDashboard() {
                 </motion.div>
               )
             })}
-          </motion.div>
-
-          {/* Charts Section */}
-          <motion.div variants={itemVariants} className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-            {/* Status Distribution */}
-            <Card className="p-6">
-              <h3 className="text-lg font-bold mb-4">Complaints by Status</h3>
-              <div className="space-y-3">
-                {stats?.byStatus && Object.entries(stats.byStatus).map(([status, count]) => (
-                  <div key={status}>
-                    <div className="flex justify-between mb-1">
-                      <span className="text-sm font-medium capitalize">{status.replace('_', ' ')}</span>
-                      <span className="text-sm font-bold">{count}</span>
-                    </div>
-                    <div className="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-2">
-                      <motion.div
-                        className={`h-full rounded-full ${
-                          status === 'resolved' ? 'bg-green-500' :
-                          status === 'in_progress' ? 'bg-blue-500' :
-                          'bg-yellow-500'
-                        }`}
-                        initial={{ width: 0 }}
-                        animate={{ width: `${(count / stats.totalComplaints) * 100}%` }}
-                        transition={{ duration: 1, delay: 0.2 }}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </Card>
-
-            {/* Priority Distribution */}
-            <Card className="p-6">
-              <h3 className="text-lg font-bold mb-4">Complaints by Priority</h3>
-              <div className="space-y-3">
-                {stats?.byPriority && Object.entries(stats.byPriority).map(([priority, count]) => (
-                  <div key={priority}>
-                    <div className="flex justify-between mb-1">
-                      <span className="text-sm font-medium capitalize">{priority}</span>
-                      <span className="text-sm font-bold">{count}</span>
-                    </div>
-                    <div className="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-2">
-                      <motion.div
-                        className={`h-full rounded-full`}
-                        style={{ backgroundColor: getPriorityColor(priority) }}
-                        initial={{ width: 0 }}
-                        animate={{ width: `${(count / stats.totalComplaints) * 100}%` }}
-                        transition={{ duration: 1, delay: 0.2 }}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </Card>
-
-            {/* Category Distribution */}
-            <Card className="p-6">
-              <h3 className="text-lg font-bold mb-4">Complaints by Category</h3>
-              <div className="space-y-2 text-sm">
-                {stats?.byCategory && Object.entries(stats.byCategory)
-                  .sort(([, a], [, b]) => b - a)
-                  .slice(0, 5)
-                  .map(([category, count]) => (
-                    <div key={category} className="flex justify-between items-center">
-                      <span className="capitalize">{category}</span>
-                      <span className="font-bold text-blue-500">{count}</span>
-                    </div>
-                  ))
-                }
-              </div>
-            </Card>
           </motion.div>
 
           {/* Complaint review */}
@@ -322,10 +319,10 @@ export default function AdminDashboard() {
               <motion.div
                 initial={{ scale: 0.95, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
-                className="w-full max-w-3xl overflow-hidden rounded-3xl bg-white dark:bg-slate-950 shadow-2xl"
+                className="w-full max-w-4xl max-h-[90vh] overflow-hidden rounded-3xl bg-white dark:bg-slate-950 shadow-2xl flex flex-col"
                 onClick={(e) => e.stopPropagation()}
               >
-                <div className="flex items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-700 p-6">
+                <div className="flex items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-700 p-6 flex-shrink-0">
                   <div>
                     <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Review Complaint</h2>
                     <p className="text-sm text-slate-500 dark:text-slate-400">{selectedComplaint.id}</p>
@@ -334,69 +331,71 @@ export default function AdminDashboard() {
                     Close
                   </button>
                 </div>
-                <div className="grid gap-6 p-6 lg:grid-cols-2">
-                  <div className="space-y-4">
-                    <div>
-                      <p className="text-xs uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">Title</p>
-                      <p className="mt-2 text-xl font-semibold text-slate-900 dark:text-slate-100">{selectedComplaint.title}</p>
-                    </div>
-                    <div>
-                      <p className="text-xs uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">Description</p>
-                      <p className="mt-2 text-slate-700 dark:text-slate-300">{selectedComplaint.description}</p>
-                    </div>
-                    <div className="grid gap-3 sm:grid-cols-2">
-                      <div className="rounded-3xl bg-slate-100 dark:bg-slate-900 p-4">
-                        <p className="text-xs uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">Citizen</p>
-                        <p className="mt-2 font-semibold text-slate-900 dark:text-slate-100">{selectedComplaint.citizenName}</p>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">{selectedComplaint.citizenEmail}</p>
+                <div className="flex-1 overflow-y-auto p-6">
+                  <div className="grid gap-6 lg:grid-cols-2">
+                    <div className="space-y-4">
+                      <div>
+                        <p className="text-xs uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">Title</p>
+                        <p className="mt-2 text-xl font-semibold text-slate-900 dark:text-slate-100">{selectedComplaint.title}</p>
                       </div>
-                      <div className="rounded-3xl bg-slate-100 dark:bg-slate-900 p-4">
-                        <p className="text-xs uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">Location</p>
-                        <p className="mt-2 font-semibold text-slate-900 dark:text-slate-100">{selectedComplaint.location || selectedComplaint.pinCode}</p>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">{selectedComplaint.category}</p>
+                      <div>
+                        <p className="text-xs uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">Description</p>
+                        <p className="mt-2 text-slate-700 dark:text-slate-300">{selectedComplaint.description}</p>
+                      </div>
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        <div className="rounded-3xl bg-slate-100 dark:bg-slate-900 p-4">
+                          <p className="text-xs uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">Citizen</p>
+                          <p className="mt-2 font-semibold text-slate-900 dark:text-slate-100">{selectedComplaint.citizenName}</p>
+                          <p className="text-sm text-slate-500 dark:text-slate-400">{selectedComplaint.citizenEmail}</p>
+                        </div>
+                        <div className="rounded-3xl bg-slate-100 dark:bg-slate-900 p-4">
+                          <p className="text-xs uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">Location</p>
+                          <p className="mt-2 font-semibold text-slate-900 dark:text-slate-100">{selectedComplaint.location || selectedComplaint.pinCode}</p>
+                          <p className="text-sm text-slate-500 dark:text-slate-400">{selectedComplaint.category}</p>
+                        </div>
                       </div>
                     </div>
-                  </div>
 
-                  <div className="space-y-4">
-                    <div className="rounded-3xl bg-slate-100 dark:bg-slate-900 p-6">
-                      <p className="text-xs uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">Current status</p>
-                      <div className="mt-4 flex flex-wrap items-center gap-3">
-                        <span className={`inline-flex rounded-full px-4 py-2 text-sm font-semibold text-white ${statusColor(selectedComplaint.status)}`}>
-                          {selectedComplaint.status.replace('_', ' ')}
-                        </span>
-                        <span className="inline-flex rounded-full bg-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">{getPriorityBadge(selectedComplaint.priority)}</span>
+                    <div className="space-y-4">
+                      <div className="rounded-3xl bg-slate-100 dark:bg-slate-900 p-6">
+                        <p className="text-xs uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">Current status</p>
+                        <div className="mt-4 flex flex-wrap items-center gap-3">
+                          <span className={`inline-flex rounded-full px-4 py-2 text-sm font-semibold text-white ${statusColor(selectedComplaint.status)}`}>
+                            {selectedComplaint.status.replace('_', ' ')}
+                          </span>
+                          <span className="inline-flex rounded-full bg-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">{getPriorityBadge(selectedComplaint.priority)}</span>
+                        </div>
                       </div>
-                    </div>
-                    <div className="rounded-3xl bg-slate-100 dark:bg-slate-900 p-6">
-                      <p className="text-xs uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 mb-3">Risk management</p>
-                      <div className="flex flex-wrap gap-2">
-                        {['critical', 'high', 'medium', 'low'].map((level) => (
-                          <button
-                            key={level}
-                            type="button"
-                            onClick={() => handleRiskChange(level)}
-                            className={`rounded-full px-4 py-2 text-sm font-semibold transition ${reviewRisk === level ? 'bg-blue-600 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200'}`}
-                          >
-                            {level}
-                          </button>
-                        ))}
+                      <div className="rounded-3xl bg-slate-100 dark:bg-slate-900 p-6">
+                        <p className="text-xs uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 mb-3">Risk management</p>
+                        <div className="flex flex-wrap gap-2">
+                          {['critical', 'high', 'medium', 'low'].map((level) => (
+                            <button
+                              key={level}
+                              type="button"
+                              onClick={() => handleRiskChange(level)}
+                              className={`rounded-full px-4 py-2 text-sm font-semibold transition ${reviewRisk === level ? 'bg-blue-600 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200'}`}
+                            >
+                              {level}
+                            </button>
+                          ))}
+                        </div>
                       </div>
-                    </div>
-                    <div className="rounded-3xl bg-slate-100 dark:bg-slate-900 p-6">
-                      <p className="text-xs uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">Updates</p>
-                      <div className="mt-4 space-y-3">
-                        {selectedComplaint.updates.map((update, index) => (
-                          <div key={index} className="rounded-2xl bg-white dark:bg-slate-950 p-4 border border-slate-200 dark:border-slate-800">
-                            <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{new Date(update.date).toLocaleDateString()}</p>
-                            <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">{update.message}</p>
-                          </div>
-                        ))}
+                      <div className="rounded-3xl bg-slate-100 dark:bg-slate-900 p-6">
+                        <p className="text-xs uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">Updates</p>
+                        <div className="mt-4 space-y-3">
+                          {selectedComplaint.updates.map((update, index) => (
+                            <div key={index} className="rounded-2xl bg-white dark:bg-slate-950 p-4 border border-slate-200 dark:border-slate-800">
+                              <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{new Date(update.date).toLocaleDateString()}</p>
+                              <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">{update.message}</p>
+                            </div>
+                          ))}
+                        </div>
                       </div>
+                      <Button className="w-full" onClick={handleResolve}>
+                        Mark as Solved
+                      </Button>
                     </div>
-                    <Button className="w-full" onClick={handleResolve}>
-                      Mark as Solved
-                    </Button>
                   </div>
                 </div>
               </motion.div>
